@@ -6,7 +6,7 @@ const fmtD = s => { if(!s) return ''; const [y,m,d] = s.split('-'); return (+d)+
 const people = s => String(s||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
 const img = id => '/api/foto/' + encodeURIComponent(id);
 
-let kopce = [], loaded = false, openId = null, editing = false, busy = false;
+let kopce = [], ciel = null, loaded = false, openId = null, editing = false, busy = false;
 let pin = ''; try { pin = sessionStorage.getItem('kopce-pin') || '' } catch(e) {}
 let sort = 'vyska'; try { sort = localStorage.getItem('kopce-sort') || 'vyska' } catch(e) {}
 
@@ -24,6 +24,45 @@ function sorted(){
   return a;
 }
 
+const DNI = ['ne','po','ut','st','št','pi','so'];
+function kedy(c){
+  if(!c.datum) return '';
+  const [y,m,d] = c.datum.split('-').map(Number);
+  const dt = new Date(y,m-1,d), t = new Date(); t.setHours(0,0,0,0);
+  const diff = Math.round((dt - t)/864e5);
+  const za = diff>1 ? `o ${diff} dní` : diff===1 ? 'zajtra' : diff===0 ? 'dnes' : 'už prebehlo';
+  return `${DNI[dt.getDay()]} ${d}. ${m}. ${y}${c.cas?' · '+c.cas:''} · <b>${za}</b>`;
+}
+// všetci ľudia zapísaní pri výstupoch (bez duplicít), najčastejší prví
+function allPeople(){
+  const m = new Map();
+  for(const k of kopce) for(const p of people(k.kto)){
+    const n = p.replace(/\s+/g,' ').trim(), key = n.toLowerCase();
+    const e = m.get(key); if(e) e.c++; else m.set(key,{n,c:1});
+  }
+  return [...m.values()].sort((a,b)=>b.c-a.c || a.n.localeCompare(b.n,'sk')).map(x=>x.n);
+}
+function renderGoal(){
+  const g = $('goal'), can = !!pin;
+  if(!ciel){
+    if(can){ g.hidden=false; g.className=''; g.innerHTML='<button class="gempty" id="setgoal">+ Nastaviť ďalší cieľ</button>' }
+    else { g.hidden=true; g.innerHTML='' }
+    return;
+  }
+  g.hidden=false; g.className='goal';
+  const L = ciel.ludia||[];
+  const ano = L.filter(x=>x.stav==='ano').length, nie = L.filter(x=>x.stav==='nie').length;
+  g.innerHTML = `<p class="gk">Ďalší cieľ</p><div class="gn">${esc(ciel.nazov)}</div>
+    ${ciel.datum?`<div class="gd">${kedy(ciel)}</div>`:''}
+    ${ciel.pozn?`<p class="gp">${esc(ciel.pozn)}</p>`:''}
+    ${L.length?`<div class="gs"><span><b>${ano}</b> ide</span><span><b>${nie}</b> nejde</span><span><b>${L.length-ano-nie}</b> zatiaľ neodpovedali</span></div>
+    <ul class="gl">${L.map(o=>`<li><span class="nm">${esc(o.meno)}</span>
+      <button class="yn ano${o.stav==='ano'?' on':''}" data-hlas="${esc(o.id)}" data-stav="ano" aria-pressed="${o.stav==='ano'}">Áno</button>
+      <button class="yn nie${o.stav==='nie'?' on':''}" data-hlas="${esc(o.id)}" data-stav="nie" aria-pressed="${o.stav==='nie'}">Nie</button></li>`).join('')}</ul>`
+    : `<p class="gp">${can?'Pridajte ľudí cez Upraviť cieľ.':'Zatiaľ nikto nie je pridaný.'}</p>`}
+    ${can?'<div class="ga"><button class="ghost" id="editgoal">Upraviť cieľ</button></div>':''}`;
+}
+
 function render(){
   const can = !!pin;
   const max = Math.max(1, ...kopce.map(k=>k.vyska||0));
@@ -33,6 +72,7 @@ function render(){
     <div><b>${top?fmtH(top.vyska):'—'}</b>${top?'najvyšší: '+esc(top.nazov):'najvyšší'}</div>
     <div><b>${nf}</b>fotiek</div>`;
   $('sort').value = sort;
+  renderGoal();
   $('pinrow').innerHTML = can
     ? '<button class="ghost" id="setbg">Zmeniť pozadie</button><button class="ghost" id="logout">Ukončiť úpravy</button>'
     : '<input type="password" id="pin" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button class="ghost" id="login">Upravovať</button>';
@@ -54,6 +94,24 @@ function render(){
 }
 
 function renderSheet(){
+  if(openId==='ciel'){
+    const c = ciel || {nazov:'',datum:'',cas:'',pozn:'',ludia:allPeople().map(meno=>({meno}))};
+    $('box').innerHTML = `<div class="bh"><h2>${ciel?'Upraviť ďalší cieľ':'Nový cieľ'}</h2><button class="ghost" data-close>Zavrieť</button></div>
+      <div class="bb"><form class="ed" id="cf">
+        <label>Kam ideme<input name="nazov" required maxlength="80" value="${esc(c.nazov)}" placeholder="napr. Kriváň"></label>
+        <div class="two">
+          <label>Dátum<input name="datum" type="date" value="${esc(c.datum)}"></label>
+          <label>Čas stretnutia<input name="cas" type="time" value="${esc(c.cas)}"></label>
+        </div>
+        <label>Poznámka (miesto stretnutia, doprava…)<input name="pozn" maxlength="300" value="${esc(c.pozn)}" placeholder="Stretneme sa o 6:00 pred firmou"></label>
+        <label>Kto je pozvaný (každé meno na nový riadok)<textarea name="ludia" style="min-height:160px" placeholder="Milan Prístupný&#10;Peter Dúcky">${esc((c.ludia||[]).map(o=>o.meno).join('\n'))}</textarea></label>
+        <div class="tools" style="margin-top:0"><button type="button" id="fillall">Doplniť všetkých z výstupov</button></div>
+        <p class="lbl" style="font-weight:400">Zoznam môžete voľne upraviť – mená mazať, pridávať alebo opraviť. Ľudia, ktorí už odpovedali, si svoju odpoveď ponechajú.</p>
+        <div class="tools"><button class="go" type="submit">Uložiť</button>${ciel?'<button type="button" id="delgoal" style="color:#b3261e">Zrušiť cieľ</button>':''}</div>
+      </form></div>`;
+    $('cf').nazov.focus();
+    return;
+  }
   const k = kopce.find(x=>x.id===openId);
   const can = !!pin;
   if(!k && openId!=='new'){ closeSheet(); return }
@@ -95,7 +153,7 @@ async function load(){
   try{
     const r = await fetch('/api/kopce',{cache:'no-store'});
     if(!r.ok) throw 0;
-    kopce = (await r.json()).kopce || []; loaded = true;
+    const j = await r.json(); kopce = j.kopce || []; ciel = j.ciel || null; loaded = true;
     if(!editing) render();
   }catch(e){ if(!loaded) toast('Nepodarilo sa načítať kopce.') }
 }
@@ -108,7 +166,7 @@ async function post(body){
     const r = await fetch('/api/kopce',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pin})});
     if(r.status===401){ authFail(); return false }
     if(!r.ok) throw 0;
-    kopce = (await r.json()).kopce || kopce; return true;
+    const j = await r.json(); kopce = j.kopce || kopce; if('ciel' in j) ciel = j.ciel; return true;
   }catch(e){ toast('Uloženie zlyhalo, skúste znova.'); return false }
   finally{ busy = false }
 }
@@ -158,7 +216,8 @@ async function upload(files){
     }catch(e){ toast('Fotku „'+f.name+'“ sa nepodarilo nahrať.') }
   }
   busy = false; render();
-  toast(ok ? `Pridané fotky: ${ok}` : 'Nepodarilo sa nahrať žiadnu fotku.');
+  const bad = files.length - ok;
+  toast(ok ? `Pridané fotky: ${ok}` + (bad ? `, nepodarilo sa: ${bad}` : '') : 'Nepodarilo sa nahrať žiadnu fotku.', 5000);
 }
 
 async function login(){
@@ -188,6 +247,25 @@ document.addEventListener('click', e=>{
   if(t.id==='login') return login();
   if(t.id==='logout'){ pin=''; try{sessionStorage.removeItem('kopce-pin')}catch(x){} editing=false; render(); return }
   if(t.id==='newk'){ openSheet('new'); return }
+  if(t.id==='setgoal' || t.id==='editgoal'){ openSheet('ciel'); return }
+  if(t.id==='fillall'){
+    const ta = $('cf').ludia, cur = people(ta.value), have = new Set(cur.map(x=>x.toLowerCase()));
+    const add = allPeople().filter(n=>!have.has(n.toLowerCase()));
+    ta.value = cur.concat(add).join('\n');
+    toast(add.length ? `Doplnené mená: ${add.length}` : 'Všetci už sú v zozname.');
+    return;
+  }
+  if(t.id==='delgoal'){ ask('Zrušiť ďalší cieľ aj so všetkými odpoveďami?', async()=>{ if(await post({action:'ciel',ciel:{nazov:''}})){ closeSheet(); render(); toast('Cieľ zrušený.') } }); return }
+  const hv = t.closest('[data-hlas]');
+  if(hv){
+    const o = ciel?.ludia?.find(x=>x.id===hv.dataset.hlas); if(!o) return;
+    const stav = o.stav===hv.dataset.stav ? '' : hv.dataset.stav;
+    o.stav = stav; renderGoal();
+    fetch('/api/kopce',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'hlas',osoba:o.id,stav})})
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{ ciel=j.ciel; renderGoal(); toast(stav==='ano'?`${o.meno}: ide ✓`:stav==='nie'?`${o.meno}: nejde`:'Odpoveď zrušená') })
+      .catch(()=>{ toast('Nepodarilo sa uložiť odpoveď.'); load() });
+    return;
+  }
   if(t.id==='setbg'){ $('bgfile').click(); return }
   const o = t.closest('[data-open]'); if(o){ openSheet(o.dataset.open); return }
   if(t.closest('[data-close]') || t.id==='sheet'){ closeSheet(); return }
@@ -202,6 +280,11 @@ document.addEventListener('click', e=>{
 });
 
 document.addEventListener('submit', async e=>{
+  if(e.target.id==='cf'){
+    e.preventDefault(); const f=e.target;
+    if(await post({action:'ciel',ciel:{nazov:f.nazov.value,datum:f.datum.value,cas:f.cas.value,pozn:f.pozn.value,ludia:f.ludia.value}})){ closeSheet(); render(); toast('Cieľ uložený.') }
+    return;
+  }
   if(e.target.id!=='edf') return;
   e.preventDefault();
   const f = e.target, isNew = openId==='new';
@@ -213,7 +296,7 @@ document.addEventListener('submit', async e=>{
   toast(isNew?'Kopec pridaný. Teraz môžete pridať fotky.':'Uložené.');
 });
 
-$('file').onchange = e=>{ const fs=e.target.files; if(fs&&fs.length&&openId) upload(fs); e.target.value='' };
+$('file').onchange = e=>{ const fs=e.target.files; if(fs&&fs.length&&openId) upload([...fs]); e.target.value='' };
 $('sort').onchange = e=>{ sort=e.target.value; try{localStorage.setItem('kopce-sort',sort)}catch(x){} render() };
 
 $('bgfile').onchange = e=>{ const f=e.target.files?.[0]; if(f) uploadBg(f); e.target.value='' };
