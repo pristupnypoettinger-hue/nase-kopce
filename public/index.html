@@ -27,6 +27,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 h1{font-size:clamp(40px,7vw,76px);line-height:.95;margin:0;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 24px rgb(0 0 0/.35)}
 .kick{margin:10px 0 0;font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--acc2);text-shadow:0 1px 12px rgb(0 0 0/.4)}
 .heart{font-size:.8em;vertical-align:.08em}
+.top{display:flex;flex-wrap:wrap;gap:20px 32px;justify-content:space-between;align-items:flex-start}
+.goal{width:min(100%,370px);background:rgb(12 24 38/.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.22);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 12px 34px rgb(0 0 0/.25)}
+.goal[hidden]{display:none}
+.gk{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--acc2);margin:0}
+.gn{font-size:26px;line-height:1.1;font-weight:900;margin:2px 0 4px}
+.gd{font-size:15px;opacity:.92}.gd b{color:var(--acc2)}
+.gp{font-size:14px;opacity:.85;margin:6px 0 0}
+.gs{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:12px 0 8px;opacity:.95}
+.gs span b{font-size:16px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:300px;overflow-y:auto}
+.gl li{display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.08);border-radius:12px;padding:5px 6px 5px 12px}
+.gl .nm{flex:1;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px;background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.3);color:#fff}
+.yn.on.ano{background:#2fa35a;border-color:#2fa35a}
+.yn.on.nie{background:#d2453b;border-color:#d2453b}
+.ga{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ga button{min-height:40px}
+.gempty{background:rgb(255 255 255/.14);border:2px dashed rgb(255 255 255/.5);color:#fff;width:min(100%,370px);min-height:64px;border-radius:18px;font-size:16px}
 .lead{margin:6px 0 18px;font-size:18px;opacity:.92;max-width:40ch}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:18px}
 .stats div{font-size:14px;text-shadow:0 1px 8px rgb(0 0 0/.6)}.stats b{display:block;font-size:30px;line-height:1.1;font-weight:900}
@@ -85,9 +103,10 @@ form.ed textarea{min-height:80px;resize:vertical}
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div><h1>Pöttinger Team <span class="heart">❤️</span></h1>
+  <div class="top"><div><h1>Pöttinger Team <span class="heart">❤️</span></h1>
   <p class="kick">Naše kopce</p>
   <p class="lead">Kde sme boli, ako vysoko a kto to vyšliapal. Klikni na kopec a pozri si fotky.</p></div>
+  <aside class="goal" id="goal" aria-label="Ďalší cieľ" hidden></aside></div>
   <div><div class="stats" id="stats"></div>
   <div class="bar">
     <select id="sort" aria-label="Zoradiť">
