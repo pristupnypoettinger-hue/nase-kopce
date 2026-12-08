@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pöttinger Team ❤️ Naše kopce</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M2%2060%20L27%2022%20L35%2033%20L42%2025%20L62%2060%20Z%22%20fill%3D%22%233d5a78%22/%3E%3Cpath%20d%3D%22M27%2022%20L35%2033%20L42%2025%20L62%2060%20L45%2060%20Z%22%20fill%3D%22%232c4560%22/%3E%3Cpath%20d%3D%22M27%2022%20L19.5%2033.5%20L23.5%2031.5%20L26.5%2035.5%20L29.5%2031%20L33.5%2031%20Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M42%2025%20L37.5%2032%20L40.5%2030.5%20L42.5%2033%20L44.5%2030%20L46.8%2032%20Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M20.5%2020.5%20C22%2012%2027%206%2036%206.5%20L39%208.5%20C33%2010%2031%2014%2032.5%2020.5%20Z%22%20fill%3D%22%23d7262b%22/%3E%3Cpath%20d%3D%22M26%2019%20C27%2013%2030%209%2035%207.5%22%20stroke%3D%22%23a71a1f%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20opacity%3D%22.6%22/%3E%3Crect%20x%3D%2218.5%22%20y%3D%2218.5%22%20width%3D%2216%22%20height%3D%225.2%22%20rx%3D%222.6%22%20fill%3D%22%23fff%22%20stroke%3D%22%23c4cfda%22%20stroke-width%3D%22.8%22/%3E%3Ccircle%20cx%3D%2239.5%22%20cy%3D%228.5%22%20r%3D%223.4%22%20fill%3D%22%23fff%22%20stroke%3D%22%23c4cfda%22%20stroke-width%3D%22.8%22/%3E%3C/svg%3E%0A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -30,6 +31,15 @@ h1{font-size:clamp(40px,7vw,76px);line-height:.95;margin:0;font-weight:900;lette
 .top{display:flex;flex-wrap:wrap;gap:20px 32px;justify-content:space-between;align-items:flex-start}
 .goal{width:min(100%,370px);background:rgb(12 24 38/.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.22);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 12px 34px rgb(0 0 0/.25)}
 .goal[hidden]{display:none}
+.ttl{margin-left:auto;text-align:right}.ttl .lead{margin-left:auto}
+.gh{display:flex;align-items:center;gap:12px}
+.gdate{font-size:15px;font-weight:700;color:var(--acc2);white-space:nowrap}
+.clk{display:inline-block;margin:0 0 16px;padding:8px 14px;border-radius:14px;background:rgb(12 24 38/.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.22);text-align:right}
+.ct{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ca{font-size:13px;opacity:.9}.ca b{color:var(--acc2)}
+.gico{flex:none;width:76px;height:76px;margin:-6px 0 -4px -4px;filter:drop-shadow(0 3px 6px rgb(0 0 0/.35))}
+.gtog{width:100%;min-height:40px;margin-top:4px;background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.3);color:#fff;font-size:14px}
+@media(max-width:760px){.top{flex-direction:column-reverse}.ttl{margin-left:0;text-align:left}.ttl .lead{margin-left:0}}
 .gk{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--acc2);margin:0}
 .gn{font-size:26px;line-height:1.1;font-weight:900;margin:2px 0 4px}
 .gd{font-size:15px;opacity:.92}.gd b{color:var(--acc2)}
@@ -103,10 +113,11 @@ form.ed textarea{min-height:80px;resize:vertical}
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div class="top"><div><h1>Pöttinger Team <span class="heart">❤️</span></h1>
+  <div class="top"><aside class="goal" id="goal" aria-label="Ďalší cieľ" hidden></aside>
+  <div class="ttl"><div class="clk"><div class="ct" id="clk"></div><div class="ca">Správca: <b>Milan Prístupný</b></div></div>
+  <h1>Pöttinger Team <span class="heart">❤️</span></h1>
   <p class="kick">Naše kopce</p>
-  <p class="lead">Kde sme boli, ako vysoko a kto to vyšliapal. Klikni na kopec a pozri si fotky.</p></div>
-  <aside class="goal" id="goal" aria-label="Ďalší cieľ" hidden></aside></div>
+  <p class="lead">Kde sme boli, ako vysoko a kto to vyšliapal. Klikni na kopec a pozri si fotky.</p></div></div>
   <div><div class="stats" id="stats"></div>
   <div class="bar">
     <select id="sort" aria-label="Zoradiť">

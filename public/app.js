@@ -6,7 +6,7 @@ const fmtD = s => { if(!s) return ''; const [y,m,d] = s.split('-'); return (+d)+
 const people = s => String(s||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
 const img = id => '/api/foto/' + encodeURIComponent(id);
 
-let kopce = [], ciel = null, loaded = false, openId = null, editing = false, busy = false;
+let kopce = [], ciel = null, showNames = false, loaded = false, openId = null, editing = false, busy = false;
 let pin = ''; try { pin = sessionStorage.getItem('kopce-pin') || '' } catch(e) {}
 let sort = 'vyska'; try { sort = localStorage.getItem('kopce-sort') || 'vyska' } catch(e) {}
 
@@ -24,6 +24,8 @@ function sorted(){
   return a;
 }
 
+const IKONA = `<svg class="gico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M2 60 L27 22 L35 33 L42 25 L62 60 Z" fill="#8fb2d3"/><path d="M27 22 L35 33 L42 25 L62 60 L45 60 Z" fill="#6a90b5"/><path d="M27 22 L19.5 33.5 L23.5 31.5 L26.5 35.5 L29.5 31 L33.5 31 Z" fill="#fff"/><path d="M42 25 L37.5 32 L40.5 30.5 L42.5 33 L44.5 30 L46.8 32 Z" fill="#fff"/><path d="M20.5 20.5 C22 12 27 6 36 6.5 L39 8.5 C33 10 31 14 32.5 20.5 Z" fill="#d7262b"/><path d="M26 19 C27 13 30 9 35 7.5" stroke="#a71a1f" stroke-width="1.6" fill="none" opacity=".6"/><rect x="18.5" y="18.5" width="16" height="5.2" rx="2.6" fill="#fff" stroke="#c4cfda" stroke-width=".8"/><circle cx="39.5" cy="8.5" r="3.4" fill="#fff" stroke="#c4cfda" stroke-width=".8"/></svg>
+`;
 const DNI = ['ne','po','ut','st','št','pi','so'];
 function kedy(c){
   if(!c.datum) return '';
@@ -31,7 +33,7 @@ function kedy(c){
   const dt = new Date(y,m-1,d), t = new Date(); t.setHours(0,0,0,0);
   const diff = Math.round((dt - t)/864e5);
   const za = diff>1 ? `o ${diff} dní` : diff===1 ? 'zajtra' : diff===0 ? 'dnes' : 'už prebehlo';
-  return `${DNI[dt.getDay()]} ${d}. ${m}. ${y}${c.cas?' · '+c.cas:''} · <b>${za}</b>`;
+  return `${DNIP[dt.getDay()]} · <b>${za}</b>`;
 }
 // všetci ľudia zapísaní pri výstupoch (bez duplicít), najčastejší prví
 function allPeople(){
@@ -52,13 +54,14 @@ function renderGoal(){
   g.hidden=false; g.className='goal';
   const L = ciel.ludia||[];
   const ano = L.filter(x=>x.stav==='ano').length, nie = L.filter(x=>x.stav==='nie').length;
-  g.innerHTML = `<p class="gk">Ďalší cieľ</p><div class="gn">${esc(ciel.nazov)}</div>
+  g.innerHTML = `<div class="gh">${IKONA}<div><p class="gk">Ďalší cieľ</p><div class="gn">${esc(ciel.nazov)}</div>${ciel.datum?`<div class="gdate">${fmtD(ciel.datum)}${ciel.cas?' · '+ciel.cas:''}</div>`:''}</div></div>
     ${ciel.datum?`<div class="gd">${kedy(ciel)}</div>`:''}
     ${ciel.pozn?`<p class="gp">${esc(ciel.pozn)}</p>`:''}
     ${L.length?`<div class="gs"><span><b>${ano}</b> ide</span><span><b>${nie}</b> nejde</span><span><b>${L.length-ano-nie}</b> zatiaľ neodpovedali</span></div>
-    <ul class="gl">${L.map(o=>`<li><span class="nm">${esc(o.meno)}</span>
+    <button class="gtog" id="togl" aria-expanded="${showNames}">${showNames?'Skryť mená ▴':`Zobraziť mená (${L.length}) ▾`}</button>
+    ${showNames?`<ul class="gl" style="margin-top:8px">${L.map(o=>`<li><span class="nm">${esc(o.meno)}</span>
       <button class="yn ano${o.stav==='ano'?' on':''}" data-hlas="${esc(o.id)}" data-stav="ano" aria-pressed="${o.stav==='ano'}">Áno</button>
-      <button class="yn nie${o.stav==='nie'?' on':''}" data-hlas="${esc(o.id)}" data-stav="nie" aria-pressed="${o.stav==='nie'}">Nie</button></li>`).join('')}</ul>`
+      <button class="yn nie${o.stav==='nie'?' on':''}" data-hlas="${esc(o.id)}" data-stav="nie" aria-pressed="${o.stav==='nie'}">Nie</button></li>`).join('')}</ul>`:''}`
     : `<p class="gp">${can?'Pridajte ľudí cez Upraviť cieľ.':'Zatiaľ nikto nie je pridaný.'}</p>`}
     ${can?'<div class="ga"><button class="ghost" id="editgoal">Upraviť cieľ</button></div>':''}`;
 }
@@ -247,6 +250,7 @@ document.addEventListener('click', e=>{
   if(t.id==='login') return login();
   if(t.id==='logout'){ pin=''; try{sessionStorage.removeItem('kopce-pin')}catch(x){} editing=false; render(); return }
   if(t.id==='newk'){ openSheet('new'); return }
+  if(t.id==='togl'){ showNames=!showNames; renderGoal(); return }
   if(t.id==='setgoal' || t.id==='editgoal'){ openSheet('ciel'); return }
   if(t.id==='fillall'){
     const ta = $('cf').ludia, cur = people(ta.value), have = new Set(cur.map(x=>x.toLowerCase()));
@@ -300,6 +304,11 @@ $('file').onchange = e=>{ const fs=e.target.files; if(fs&&fs.length&&openId) upl
 $('sort').onchange = e=>{ sort=e.target.value; try{localStorage.setItem('kopce-sort',sort)}catch(x){} render() };
 
 $('bgfile').onchange = e=>{ const f=e.target.files?.[0]; if(f) uploadBg(f); e.target.value='' };
+
+// bežiace hodiny vpravo hore
+const DNIP = ['nedeľa','pondelok','utorok','streda','štvrtok','piatok','sobota'];
+function tick(){ const d=new Date(), p2=n=>String(n).padStart(2,'0'); $('clk').textContent = `${DNIP[d.getDay()]} ${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}` }
+tick(); setInterval(tick, 1000);
 
 render(); load(); loadBg();
 setInterval(()=>{ if(!openId) load() }, 30000);
