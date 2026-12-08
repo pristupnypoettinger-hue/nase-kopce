@@ -23,7 +23,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .ghost{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.5);color:#fff;backdrop-filter:blur(6px)}
 .hero{position:relative;min-height:min(86vh,720px);display:flex;color:#fff;
   background:linear-gradient(180deg,rgb(10 25 45/.45) 0%,rgb(10 25 45/0) 30%,rgb(10 25 45/0) 62%,rgb(10 20 35/.85) 100%),var(--bgimg,linear-gradient(160deg,#4f86c6,#2d4257)) center 40%/cover no-repeat}
-.hero>.wrap{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding-bottom:84px}
+.hero{flex-direction:column;justify-content:space-between}
+.hero>.wrap{padding-bottom:84px;padding-top:24px}
+.hero>.top{width:100%;padding:clamp(12px,1.6vw,22px)}
 .wrap{width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
 h1{font-size:clamp(40px,7vw,76px);line-height:.95;margin:0;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 24px rgb(0 0 0/.35)}
 .kick{margin:10px 0 0;font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--acc2);text-shadow:0 1px 12px rgb(0 0 0/.4)}
@@ -112,13 +114,13 @@ form.ed textarea{min-height:80px;resize:vertical}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
+<header class="hero">
   <div class="top"><aside class="goal" id="goal" aria-label="Ďalší cieľ" hidden></aside>
   <div class="ttl"><div class="clk"><div class="ct" id="clk"></div><div class="ca">Správca: <b>Milan Prístupný</b></div></div>
   <h1>Pöttinger Team <span class="heart">❤️</span></h1>
   <p class="kick">Naše kopce</p>
   <p class="lead">Kde sme boli, ako vysoko a kto to vyšliapal. Klikni na kopec a pozri si fotky.</p></div></div>
-  <div><div class="stats" id="stats"></div>
+  <div class="wrap"><div class="stats" id="stats"></div>
   <div class="bar">
     <select id="sort" aria-label="Zoradiť">
       <option value="vyska">Od najvyššieho</option>
@@ -127,7 +129,7 @@ form.ed textarea{min-height:80px;resize:vertical}
     </select>
     <div id="pinrow"></div>
   </div></div>
-</div></header>
+</header>
 
 <main class="wrap" style="padding-top:0">
   <div class="grid" id="grid"></div>
