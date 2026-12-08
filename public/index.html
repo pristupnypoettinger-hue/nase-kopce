@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naše kopce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful hiking-club logbook
+   IDEA: a summit register — every peak a card you can open
+   PICTURE: the group's own summit photo behind everything, peaks as mountain-shaped cards
+   COLOUR and TYPE: sky blue, alpine slate, sunset orange accent; Archivo heavy
+   LAYOUT: photo hero with title + stats, peak grid, peak detail sheet with gallery */
+:root{--sky:#1f5f9e;--slate:#16202b;--ink:#16202b;--mut:#5b6876;--card:#ffffff;--line:#dfe5ec;--acc:#ff7a1a;--acc2:#ffb347;--bg:#eef3f8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 16px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);border-color:var(--acc);color:#1c0e02}
+.ghost{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.5);color:#fff;backdrop-filter:blur(6px)}
+.hero{position:relative;min-height:min(86vh,720px);display:flex;color:#fff;
+  background:linear-gradient(180deg,rgb(10 25 45/.45) 0%,rgb(10 25 45/0) 30%,rgb(10 25 45/0) 62%,rgb(10 20 35/.85) 100%),var(--bgimg,linear-gradient(160deg,#4f86c6,#2d4257)) center 40%/cover no-repeat}
+.hero>.wrap{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding-bottom:84px}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+h1{font-size:clamp(40px,7vw,76px);line-height:.95;margin:0;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 24px rgb(0 0 0/.35)}
+.lead{margin:10px 0 18px;font-size:18px;opacity:.92;max-width:40ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:18px}
+.stats div{font-size:14px;text-shadow:0 1px 8px rgb(0 0 0/.6)}.stats b{display:block;font-size:30px;line-height:1.1;font-weight:900}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar select{min-height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.5);background:rgb(255 255 255/.14);color:#fff;padding:0 10px}
+.bar select option{color:#000}
+#pinrow{display:flex;gap:8px;flex-wrap:wrap}
+#pinrow input{width:130px;min-height:44px;border-radius:12px;border:1px solid rgb(255 255 255/.5);background:rgb(255 255 255/.92);padding:0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;margin-top:-56px;position:relative}
+.peak{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(22 32 43/.12);cursor:pointer;border:0;padding:0;text-align:left;display:flex;flex-direction:column;transition:transform .2s}
+.peak:hover{transform:translateY(-4px)}
+.sil{position:relative;height:150px;background:linear-gradient(#bfe0ff,#e9f4ff)}
+.sil .m{position:absolute;inset:0;background:linear-gradient(160deg,#5f7d99,#2d4257) center/cover;clip-path:polygon(0 100%,0 78%,22% 52%,34% 62%,var(--px) var(--py),72% 46%,84% 58%,100% 40%,100% 100%)}
+.sil .snow{position:absolute;inset:0;background:#fff;opacity:.9;clip-path:polygon(calc(var(--px) - 9%) calc(var(--py) + 14%),var(--px) var(--py),calc(var(--px) + 8%) calc(var(--py) + 13%),calc(var(--px) + 2%) calc(var(--py) + 10%))}
+.sil .has{opacity:1}
+.cnt{position:absolute;right:10px;top:10px;background:rgb(22 32 43/.75);color:#fff;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px}
+.pb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.pb h3{margin:0;font-size:19px;line-height:1.2;font-weight:800}
+.h{color:var(--sky);font-weight:800;font-size:22px;white-space:nowrap}
+.who{color:var(--mut);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.add{border:2px dashed #b8c4d1;background:transparent;box-shadow:none;align-items:center;justify-content:center;min-height:250px;color:var(--mut);font-size:18px}
+.empty{background:#fff;border-radius:18px;padding:28px;color:var(--mut);grid-column:1/-1}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgb(10 18 28/.6);display:none;z-index:20;overflow-y:auto;padding:max(16px,4vh) 12px}
+#sheet.on{display:block}
+.box{background:#fff;max-width:960px;margin:0 auto;border-radius:20px;overflow:hidden}
+.bh{padding:22px clamp(16px,3vw,32px);background:linear-gradient(135deg,var(--slate),var(--sky));color:#fff;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.bh h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:900}
+.bh .meta{opacity:.9;margin-top:6px}
+.bb{padding:20px clamp(16px,3vw,32px) 28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.chip{background:#eaf2fb;color:var(--sky);font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px}
+.lbl{font-size:14px;color:var(--mut);font-weight:600;margin:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dde5ee;border:0;padding:0;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:6px;right:6px;min-height:32px;width:32px;padding:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;border:0;font-size:18px;line-height:1}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+form.ed{display:grid;gap:12px}
+form.ed label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+form.ed input,form.ed textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);background:#fff}
+form.ed textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+#lb{position:fixed;inset:0;background:rgb(0 0 0/.92);display:none;z-index:30;align-items:center;justify-content:center}
+#lb.on{display:flex}
+#lb img{max-width:94vw;max-height:86vh;border-radius:8px}
+#lb button{position:absolute;background:rgb(255 255 255/.15);color:#fff;border:0;min-width:48px;font-size:24px}
+#lbx{top:14px;right:14px}#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--slate);color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:40;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;place-items:center;padding:16px;z-index:35}
+#dlg.on{display:grid}#dlg>div{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%}
+.prog{font-size:14px;color:var(--mut);margin-top:8px}
+@media(prefers-reduced-motion:reduce){.peak{transition:none}}
+@media(max-width:600px){.grid{margin-top:-30px}.sil{height:120px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div><h1>Naše kopce</h1>
+  <p class="lead">Kde sme boli, ako vysoko a kto to vyšliapal. Klikni na kopec a pozri si fotky.</p></div>
+  <div><div class="stats" id="stats"></div>
+  <div class="bar">
+    <select id="sort" aria-label="Zoradiť">
+      <option value="vyska">Od najvyššieho</option>
+      <option value="datum">Od najnovšieho</option>
+      <option value="nazov">Podľa názvu</option>
+    </select>
+    <div id="pinrow"></div>
+  </div></div>
+</div></header>
+
+<main class="wrap" style="padding-top:0">
+  <div class="grid" id="grid"></div>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<div id="lb"><img id="lbi" alt=""><button id="lbx" aria-label="Zavrieť">×</button><button id="lbp" aria-label="Predchádzajúca">‹</button><button id="lbn" aria-label="Ďalšia">›</button></div>
+<div id="dlg" role="dialog" aria-modal="true"><div><p id="dlgt" style="margin:0 0 16px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="dno">Zrušiť</button><button id="dyes" class="go">Áno</button></div></div></div>
+<div id="toast"></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="bgfile" accept="image/*" hidden>
+<script src="app.js"></script>
+</body>
+</html>
